@@ -15,11 +15,11 @@ jobs:
 
       - name: Créer le ZIP propre pour QGIS
         run: |
-          zip -r qgis_plugin_info_ff.zip qgis_plugin_info_ff -x "*.git*" "*.github*" "*__pycache__*"
+          zip -r qgis_fiche_lovac.zip qgis_fiche_lovac -x "*.git*" "*.github*" "*__pycache__*"
 
       - name: Ajouter le ZIP à la Release GitHub
         uses: softprops/action-gh-release@v2
         with:
-          files: qgis_plugin_info_ff.zip
+          files: qgis_fiche_lovac.zip
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
