@@ -1,0 +1,19 @@
+[general]
+name=Fiche LOVAC
+qgisMinimumVersion=3.34
+qgisMaximumVersion=4.99
+description=Simplifie la consultation des logements vacants des données LOVAC du Cerema dans QGIS.
+about=Simplifie la consultation des données LOVAC du Cerema dans QGIS à partir des trois tables principales : lovac_fil (logements privés vacants depuis plus de 2 ans), lovac_exh (table exhaustive des locaux vacants) et extff (logements issus des Fichiers fonciers). Les tables sont indépendantes : il n'y a pas de table propriétaires, les propriétaires sont lus dans les colonnes de chaque table. Chargement possible depuis une connexion PostgreSQL déjà enregistrée dans QGIS (sans la modifier) ou depuis un ou plusieurs fichiers GeoPackage. Les couches déjà présentes dans le projet sont aussi utilisables : si l'une n'est pas reconnue, le plugin propose de l'associer à la table voulue (association enregistrée dans le projet). Fiches détaillées, vue aérienne, export CSV et fiche PDF.
+version=1.1.0
+author=shenri52
+email=shenri.hmn@gmail.com
+category=Vector
+tracker=https://github.com/shenri52/qgis_fiche_lovac/issues
+repository=https://github.com/shenri52/qgis_fiche_lovac
+homepage=https://github.com/shenri52/qgis_fiche_lovac
+tags=cerema,lovac,logements vacants,vacance,foncier,datafoncier,fichiers fonciers
+icon=icon.png
+experimental=False
+deprecated=False
+changelog=1.1.0 – Liaison d'une couche du projet à une table LOVAC (proposée quand aucune couche n'est reconnue, modifiable dans Réglages > Liaison des données, enregistrée dans le projet) ; export CSV filtrable : mêmes champs que la fiche PDF, propriétaires inclus en option ; libellés de couches toujours uniques à l'import ; nettoyage du code ; fenêtre des réglages recentrée et contenue dans l’écran
+  1.0.0 – Version initiale : import des trois tables principales (lovac_fil, lovac_exh, extff) depuis PostgreSQL ou GeoPackage (boutons radio) ; une fiche par table (logement, vacance, propriétaires 1 à 6, mutations et DV3F) ; vue aérienne ; export CSV et fiche PDF ; réglages des champs affichés et exportés
