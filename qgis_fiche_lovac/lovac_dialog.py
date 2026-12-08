@@ -17,7 +17,6 @@ from .lovac_utils import (
     masquer_vides_defaut, noms_champs_defaut, nom_commune, proprietaires,
 )
 
-MSG_ANONYME = "Pour afficher ces données, vous devez disposer des données non anonymisées."
 DECALAGE_DETAIL_PX = 22      # retrait des libellés « … » (détail du champ précédent)
 LARGEUR_MAX_FICHE = 960      # px : la fiche ne peut pas être étirée au-delà
 
@@ -93,19 +92,16 @@ def construire_page(enreg, sections, opts, note=None, forcer=False, scope=None):
     """
     if scope:
         sections = filtrer_sections(scope, sections)
-    nb_anon = 0
     blocs = []
     for titre, lignes in sections:
         rows = []
         for lg in lignes:
             statut, texte = evaluer_ligne(enreg, lg, opts.masquer_vides)
-            if statut == "anon":
-                nb_anon += 1
-            elif statut == "ok":
+            if statut == "ok":
                 rows.append((lg, texte))
         if rows:
             blocs.append((titre, rows))
-    if not blocs and not nb_anon and not note and not forcer:
+    if not blocs and not note and not forcer:
         return None
 
     contenu = QWidget()
@@ -116,12 +112,7 @@ def construire_page(enreg, sections, opts, note=None, forcer=False, scope=None):
         n.setWordWrap(True)
         n.setTextFormat(Qt.TextFormat.RichText)
         lay.addWidget(n)
-    if nb_anon:
-        n = QLabel(f"<i>{MSG_ANONYME}</i>")
-        n.setWordWrap(True)
-        n.setTextFormat(Qt.TextFormat.RichText)
-        lay.addWidget(n)
-    if not blocs and not note and not nb_anon:
+    if not blocs and not note:
         lay.addWidget(QLabel("<i>Aucune donnée renseignée dans cet onglet.</i>"))
 
     for titre, rows in blocs:
@@ -164,11 +155,11 @@ def construire_page(enreg, sections, opts, note=None, forcer=False, scope=None):
 def _tableau(enregs, colonnes):
     """Tableau en lecture seule ; les colonnes entièrement vides sont masquées."""
     cols = []
-    for titre, champs, sens, unite in colonnes:
+    for titre, champs, unite in colonnes:
         if champs is None:                      # numéro d'ordre (propriétaire n°i)
             vals = [str(getattr(e, "i", n + 1)) for n, e in enumerate(enregs)]
         else:
-            vals = [e.premier(champs, ignorer_anonyme=sens) for e in enregs]
+            vals = [e.premier(champs) for e in enregs]
         if any(v is not None for v in vals):
             cols.append((titre, vals, unite))
     t = QTableWidget(len(enregs), len(cols))
@@ -214,11 +205,11 @@ class PanneauProprietaires(QWidget):
             "<b>Propriétaires</b> <span style='color:gray'>"
             "(double-clic sur une ligne pour ouvrir le détail)</span>"))
         colonnes = [
-            ("N°", None, False, ""),
-            ("Dénomination", ["ff_ddenom"], True, ""),
-            ("Droit", ["ff_ccodro"], False, ""),
-            ("Groupe", ["ff_catpro2txt", "ff_ccogrm"], False, ""),
-            ("Localisation", ["ff_locprop"], False, ""),
+            ("N°", None, ""),
+            ("Dénomination", ["ff_ddenom"], ""),
+            ("Droit", ["ff_ccodro"], ""),
+            ("Groupe", ["ff_catpro2txt", "ff_ccogrm"], ""),
+            ("Localisation", ["ff_locprop"], ""),
         ]
         self.table = _tableau(pros, colonnes)
         self.table.cellDoubleClicked.connect(self._ouvrir_ligne)
@@ -276,7 +267,7 @@ class PanneauProprietaires(QWidget):
 
     @staticmethod
     def _libelle(p):
-        nom = p.premier(["ff_ddenom", "cer_nom_usage"], ignorer_anonyme=True)
+        nom = p.premier(["ff_ddenom", "cer_nom_usage"])
         droit = p.get("ff_ccodro")
         return " — ".join(m for m in (nom or f"Propriétaire n°{p.i}", droit) if m)
 

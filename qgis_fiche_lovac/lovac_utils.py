@@ -46,14 +46,6 @@ def nettoyer(val):
     return s
 
 
-def est_anonyme(valeur):
-    """Reconnaît les valeurs d'anonymisation utilisées dans les Fichiers fonciers."""
-    v = (valeur or "").strip().upper()
-    # Dans les livraisons anonymisées du Cerema, le nom d'une personne
-    # physique est remplacé par « X ». Certaines anciennes variantes utilisent XXX.
-    return v == "X" or v.startswith("XXX") or "ANONYM" in v
-
-
 def nom_commune(enreg):
     """Nom de la commune (pas le code INSEE).
 
@@ -111,10 +103,10 @@ class Enreg:
     def get(self, champ):
         return self._val.get(normaliser(champ))
 
-    def premier(self, champs, ignorer_anonyme=False):
+    def premier(self, champs):
         for c in champs:
             v = self.get(c)
-            if v is not None and not (ignorer_anonyme and est_anonyme(v)):
+            if v is not None:
                 return v
         return None
 
@@ -128,25 +120,13 @@ class Enreg:
 def evaluer_ligne(enreg, ligne, masquer_vides=True):
     """
     Calcule l'affichage d'une ligne du schéma.
-    Retourne (statut, html) avec statut in {"ok", "anon", None}.
-    Un champ sensible vide n'est pas « anonymisé » : il est simplement vide.
+    Retourne (statut, html) avec statut in {"ok", None}.
     """
     presents = [c for c in ligne["champs"] if enreg.existe(c)]
     if not presents:
         return None, None  # champ absent de la couche : on n'affiche rien
 
-    valeurs, anonyme = [], False
-    for c in presents:
-        v = enreg.get(c)
-        if v is None:
-            continue
-        if ligne["sens"] and est_anonyme(v):
-            anonyme = True
-            continue
-        valeurs.append(v)
-
-    if ligne["sens"] and anonyme and not valeurs:
-        return "anon", None
+    valeurs = [v for v in (enreg.get(c) for c in presents) if v is not None]
 
     if ligne["zv"] and masquer_vides:
         valeurs = [v for v in valeurs if not est_zero(v)]
@@ -182,7 +162,7 @@ def lignes_hors_schema(enreg, connus, masquer_vides=True):
             continue
         lignes.append({
             "label": enreg.nom_reel(cle), "champs": [cle], "unite": "", "sep": " ",
-            "sens": False, "num": False, "zv": False, "mapping": None,
+            "num": False, "zv": False, "mapping": None,
         })
     return lignes
 
@@ -257,7 +237,7 @@ def role_depuis_champs(champs, nom=""):
     """Classe une table LOVAC à partir de sa signature, puis de son nom court.
 
     Les noms de tables explicites priment. FIL/EXH partagent une grande partie du
-    schéma ; une table anonyme ne peut donc pas toujours être distinguée par champs.
+    schéma ; elles ne peuvent donc pas toujours être distinguées par leurs champs.
     """
     champs = {normaliser(n) for n in champs}
     nom = normaliser(nom)
@@ -400,10 +380,10 @@ class Proprio:
         c = self._cle(champ)
         return self.enreg.get(c) if c else None
 
-    def premier(self, champs, ignorer_anonyme=False):
+    def premier(self, champs):
         for c in champs:
             v = self.get(c)
-            if v is not None and not (ignorer_anonyme and est_anonyme(v)):
+            if v is not None:
                 return v
         return None
 

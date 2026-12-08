@@ -13,19 +13,17 @@ suffixés _1 à _6 (ff_ddenom_1, ff_ccodro_1, …). Il n'y a pas de table propri
 Chaque « ligne » affichée est décrite par R(libellé, champ1, champ2, ...) :
   - plusieurs champs sont combinés (ex. code + libellé) ;
   - unite  : suffixe ajouté (ex. " m²") ;
-  - sens   : champ sensible (anonymisé dans les données publiques) ;
   - zv     : un 0 est considéré comme « vide » ;
   - mapping: traduction d'un code (appliquée au premier champ).
 """
 
 
-def R(label, *champs, unite="", sep=" — ", sens=False, num=False, zv=False, mapping=None):
+def R(label, *champs, unite="", sep=" — ", num=False, zv=False, mapping=None):
     return {
         "label": label,
         "champs": list(champs),
         "unite": unite,
         "sep": sep,
-        "sens": sens,
         "num": bool(num or unite),
         "zv": zv,
         "mapping": mapping,
@@ -182,24 +180,24 @@ MUTATION_SECTIONS = [
 
 PROPRIO_SYNTHESE_SECTIONS = [
     ("Propriétaire / gestionnaire", [
-        R("Propriétaire (désignation corrigée)", "cer_propriétaire", "cer_proprietaire", sens=True),
-        R("Gestionnaire (désignation corrigée)", "cer_gestionnaire", sens=True),
-        R("Gestionnaire ou propriétaire (DGFiP)", "gestre_ppre", sens=True),
-        R("Propriétaire (si gestionnaire)", "proprietaire", sens=True),
+        R("Propriétaire (désignation corrigée)", "cer_propriétaire", "cer_proprietaire"),
+        R("Gestionnaire (désignation corrigée)", "cer_gestionnaire"),
+        R("Gestionnaire ou propriétaire (DGFiP)", "gestre_ppre"),
+        R("Propriétaire (si gestionnaire)", "proprietaire"),
         R("Groupe de propriétaire", "groupe"),
         R("Compte propriétaire", "ff_idprocpte"),
         R("Nombre de droits de propriété", "ff_ndroit"),
     ]),
     ("Adresse du propriétaire ou du gestionnaire", [
-        R("Adresse", "adresse1", "adresse2", "adresse3", "adresse4", sep=" / ", sens=True),
+        R("Adresse", "adresse1", "adresse2", "adresse3", "adresse4", sep=" / "),
     ]),
 ]
 
 # Un propriétaire (champs suffixés _1 à _6 dans la couche ; ici sans suffixe)
 PROPRIO_N_SECTIONS = [
     ("Identité", [
-        R("Dénomination", "ff_ddenom", sens=True),
-        R("Nom d'usage", "cer_nom_usage", sens=True),
+        R("Dénomination", "ff_ddenom"),
+        R("Nom d'usage", "cer_nom_usage"),
         R("Identifiant de personne (MAJIC)", "ff_idpersonne"),
         R("Identifiant du droit", "ff_idprodroit"),
         R("Date de naissance", "ff_jdatnss"),
@@ -216,7 +214,7 @@ PROPRIO_N_SECTIONS = [
     ]),
     ("Localisation et adresse", [
         R("Localisation généralisée", "ff_locprop"),
-        R("Adresse", "cer_ff_adresse", sens=True),
+        R("Adresse", "cer_ff_adresse"),
     ]),
 ]
 
@@ -268,7 +266,7 @@ EXTFF_LOGEMENT_SECTIONS = [
 EXTFF_PROPRIO_SECTIONS = [
     ("Propriétaire", [
         R("Nombre de droits de propriété", "ff_ndroit"),
-        R("Dénomination", "ff_ddenom", sens=True),
+        R("Dénomination", "ff_ddenom"),
         R("Identifiant de personne (MAJIC)", "ff_idpersonne"),
         R("Date de naissance", "ff_jdatnss"),
     ]),

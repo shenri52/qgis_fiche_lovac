@@ -70,7 +70,7 @@ Le CSV et le PDF reposent sur les mêmes 13 informations prédéfinies, que l'on
 - **Export CSV** : une ligne par logement sous le clic, avec ces champs et, si l'option est activée, les propriétaires dans une colonne (séparés par ` | `).
 - **Fiche PDF** : fiche A4 avec ces champs, une carte et, si l'option est activée, la liste des propriétaires. Le PDF s'ouvre automatiquement après sa création.
 
-Les propriétaires sont disponibles pour `lovac_fil` et `lovac_exh`, pas pour `extff`.
+Pour `lovac_fil` et `lovac_exh`, les propriétaires sont les droits 1 à 6 ; pour `extff`, c'est le propriétaire unique porté par chaque ligne. La durée de vacance est approximative, car le Cerema ne fournit que l'année de début : elle s'affiche par exemple « depuis 2020 (environ 6 ans) ».
 
 Le fond de carte du PDF est, par ordre de priorité, une orthophoto déjà chargée dans le projet, puis le flux de repli défini dans les réglages.
 
@@ -86,7 +86,7 @@ Les préférences sont enregistrées dans le profil QGIS de l'utilisateur et con
 
 ## Données et confidentialité
 
-Les données LOVAC contiennent des informations sur les propriétaires. Certaines livraisons sont anonymisées (le nom est par exemple remplacé par `X`) : le plugin le signale lorsqu'il les rencontre. L'export CSV peut inclure les noms des propriétaires : décochez l'option dans Réglages → Export pour les exclure.
+Les données LOVAC contiennent des informations sur les propriétaires. Le plugin est destiné aux données LOVAC non anonymisées (hors open data). L'export CSV peut inclure les noms des propriétaires : décochez l'option dans Réglages → Export pour les exclure.
 
 L'accès, la conservation et l'utilisation des données doivent respecter les conditions de mise à disposition du Cerema et la réglementation sur les données personnelles.
 
@@ -100,15 +100,9 @@ L'accès, la conservation et l'utilisation des données doivent respecter les co
 
 ## Historique
 
-### 1.1.0
-- Liaison d'une couche du projet à une table LOVAC : proposée quand aucune couche n'est reconnue, modifiable dans les réglages, enregistrée dans le projet.
-- Export CSV filtrable : mêmes champs que la fiche PDF, propriétaires en option.
-- Libellés de couches toujours uniques à l'import.
-- Nettoyage du code et des textes d'aide.
-- Fenêtre des réglages recentrée et toujours contenue dans l'écran.
-
 ### 1.0.0
-- Première version : import PostgreSQL ou GeoPackage des trois tables (`lovac_fil`, `lovac_exh`, `extff`).
-- Une fiche par table (logement, vacance, propriétaires 1 à 6, mutations et DV3F).
-- Vue aérienne, export CSV et fiche PDF.
-- Réglages des champs affichés et exportés.
+- Import PostgreSQL ou GeoPackage des trois tables (`lovac_fil`, `lovac_exh`, `extff`), avec libellés de couches toujours uniques.
+- Une fiche par table (logement, vacance, propriétaires, mutations et DV3F).
+- Liaison manuelle d'une couche du projet à une table, proposée quand aucune couche n'est reconnue et modifiable dans les réglages ; elle est enregistrée dans le projet.
+- Vue aérienne, export CSV et fiche PDF, avec les mêmes champs réglables.
+- Réglages des champs affichés et exportés ; fenêtre toujours contenue dans l'écran.

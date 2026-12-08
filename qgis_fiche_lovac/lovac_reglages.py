@@ -225,7 +225,6 @@ class ReglagesDialog(QDialog):
         boite = QGroupBox("Propriétaires")
         bl = QVBoxLayout(boite)
         self.case_export_pro = QCheckBox("Inclure les propriétaires dans le CSV et le PDF")
-        self.case_export_pro.setToolTip("Disponible pour lovac_fil et lovac_exh (pas pour extff).")
         self.case_export_pro.setChecked(export_proprietaires_actifs())
         bl.addWidget(self.case_export_pro)
         self.spin_export_pro = QSpinBox()

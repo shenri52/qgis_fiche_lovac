@@ -149,20 +149,24 @@ def _valeur_csv(entite, ligne):
 
 
 def _colonne_presente(entites, ligne):
+    if ligne["champs"] == ["__duree_vacance__"]:
+        return any(e.existe("debutvacance") for e in entites)
     if ligne["champs"][0].startswith("__"):
         return True
     return any(e.existe(c) for e in entites for c in ligne["champs"])
 
 
-MSG_ANONYME_EXPORT = "Propriétaire anonymisé"
+def noms_proprietaires(entite, mode=None):
+    """Noms des propriétaires (liste vide s'il n'y en a pas).
 
-
-def noms_proprietaires(entite):
-    """(noms, anonymes) : noms lisibles des propriétaires et présence de droits anonymisés."""
-    pros = proprietaires(entite)
-    noms = [p.premier(["ff_ddenom", "cer_nom_usage"], ignorer_anonyme=True) for p in pros]
-    noms = [str(n) for n in noms if n]
-    return noms, bool(pros) and not noms
+    extff porte un seul propriétaire par ligne (champs sans suffixe) ; lovac_fil et lovac_exh
+    en portent jusqu'à six (champs suffixés _1 à _6).
+    """
+    if mode == "extff":
+        nom = entite.premier(["ff_ddenom"])
+        return [str(nom)] if nom else []
+    noms = [p.premier(["ff_ddenom", "cer_nom_usage"]) for p in proprietaires(entite)]
+    return [str(n) for n in noms if n]
 
 
 def exporter_csv(ctx, chemin):
@@ -173,7 +177,7 @@ def exporter_csv(ctx, chemin):
     if not entites:
         return 0
     colonnes = [lg for lg in champs_export(ctx) if _colonne_presente(entites, lg)]
-    avec_pro = export_proprietaires_actifs() and ctx.mode in ("fil", "exh")
+    avec_pro = export_proprietaires_actifs()
     maximum = export_max_proprietaires()
     with open(chemin, "w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f, delimiter=";")
@@ -181,9 +185,8 @@ def exporter_csv(ctx, chemin):
         for e in entites:
             ligne = [_valeur_csv(e, lg) for lg in colonnes]
             if avec_pro:
-                noms, anonymes = noms_proprietaires(e)
-                texte = " | ".join(noms[:maximum]) if noms else (
-                    MSG_ANONYME_EXPORT if anonymes else "")
+                noms = noms_proprietaires(e, ctx.mode)
+                texte = " | ".join(noms[:maximum])
                 if len(noms) > maximum:
                     texte += f" | … et {len(noms) - maximum} autre(s)"
                 ligne.append(texte)
@@ -229,7 +232,7 @@ def enregistrer_options_export(proprietaires=None, maximum=None):
 # La date et la durée de vacance font partie de la sélection, comme les autres lignes.
 def _ligne_pdf(label, champs, unite=""):
     return {"label": label, "champs": champs, "unite": unite, "sep": " — ",
-            "sens": False, "num": False, "zv": False, "mapping": None}
+            "num": False, "zv": False, "mapping": None}
 
 
 CHAMPS_EXPORT_PDF = [
@@ -253,39 +256,30 @@ def champs_export(ctx=None):
     off = champs_export_desactives()
     return [lg for lg in CHAMPS_EXPORT_PDF if lg["label"] not in off]
 
-def _duree_vacance(valeur):
-    """Formate la durée écoulée depuis la date de début de vacance."""
-    if valeur is None or str(valeur).strip() in ("", "NULL", "None"):
-        return ""
+def _annee_debut_vacance(valeur):
+    """Année de début de vacance : debutvacance est une année (ANVAC), parfois une date."""
+    if valeur is None:
+        return None
     if isinstance(valeur, (datetime.date, datetime.datetime)):
-        debut = valeur.date() if isinstance(valeur, datetime.datetime) else valeur
-    else:
-        texte_brut = str(valeur).strip()
-        debut = None
-        # Le dictionnaire Cerema définit debutvacance comme une année (ANVAC),
-        # et non comme une date complète : on retient le 1er janvier de cette année.
-        if re.fullmatch(r"20\d{2}", texte_brut):
-            debut = datetime.date(int(texte_brut), 1, 1)
-        texte = texte_brut[:10]
-        for fmt in ("%Y-%m-%d", "%d/%m/%Y", "%Y/%m/%d"):
-            if debut is not None:
-                break
-            try:
-                debut = datetime.datetime.strptime(texte, fmt).date()
-                break
-            except ValueError:
-                pass
-    if debut is None:
+        return valeur.year
+    m = re.search(r"(?<!\d)((?:19|20)\d{2})(?!\d)", str(valeur))
+    return int(m.group(1)) if m else None
+
+
+def _duree_vacance(valeur):
+    """Durée de vacance approximative, par exemple « depuis 2020 (environ 6 ans) ».
+
+    Le Cerema ne fournit que l'année de début : une précision au mois serait trompeuse.
+    """
+    annee = _annee_debut_vacance(valeur)
+    if annee is None:
         return ""
-    jours = max(0, (datetime.date.today() - debut).days)
-    annees, reste = divmod(jours, 365)
-    mois = reste // 30
-    morceaux = []
-    if annees:
-        morceaux.append(f"{annees} an{'s' if annees > 1 else ''}")
-    if mois or not annees:
-        morceaux.append(f"{mois} mois")
-    return " et ".join(morceaux)
+    ecart = max(0, datetime.date.today().year - annee)
+    if ecart == 0:
+        duree = "moins d'un an"
+    else:
+        duree = f"environ {ecart} an{'s' if ecart > 1 else ''}"
+    return f"depuis {annee} ({duree})"
 
 
 def nom_fichier_defaut_pdf(ctx):
@@ -544,9 +538,9 @@ def exporter_pdf(ctx, chemin):
             painter, _doc_pdf(writer, _html_champs_pdf(paires), LARGEUR_UTILE_MM), x, y
         ) + 4
 
-        if export_proprietaires_actifs() and ctx.mode in ("fil", "exh"):
+        if export_proprietaires_actifs():
             maximum = export_max_proprietaires()
-            noms, _anonymes = noms_proprietaires(entite)
+            noms = noms_proprietaires(entite, ctx.mode)
             if noms:
                 corps = "".join(f"<div>{html.escape(n)}</div>" for n in noms[:maximum])
                 if len(noms) > maximum:
