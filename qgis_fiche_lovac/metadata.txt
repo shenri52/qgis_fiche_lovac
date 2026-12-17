@@ -2,7 +2,7 @@
 name=Fiche LOVAC
 qgisMinimumVersion=3.34
 qgisMaximumVersion=4.99
-description=Simplifie la consultation des logements vacants des données LOVAC du Cerema dans QGIS.
+description=Browse and inspect Cerema LOVAC vacant-housing data in QGIS, with detailed property records and export tools.
 about=Simplifie la consultation des données LOVAC du Cerema dans QGIS à partir des trois tables principales : lovac_fil (logements privés vacants depuis plus de 2 ans), lovac_exh (table exhaustive des locaux vacants) et extff (logements issus des Fichiers fonciers). Les tables sont indépendantes : il n'y a pas de table propriétaires, les propriétaires sont lus dans les colonnes de chaque table. Chargement possible depuis une connexion PostgreSQL déjà enregistrée dans QGIS (sans la modifier) ou depuis un ou plusieurs fichiers GeoPackage. Les couches déjà présentes dans le projet sont aussi utilisables : si l'une n'est pas reconnue, le plugin propose de l'associer à la table voulue (association enregistrée dans le projet). Fiches détaillées, vue aérienne, export CSV et fiche PDF.
 version=1.0.0
 author=shenri52
