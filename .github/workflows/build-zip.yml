@@ -18,7 +18,7 @@ jobs:
           zip -r qgis_fiche_lovac.zip qgis_fiche_lovac -x "*.git*" "*.github*" "*__pycache__*"
 
       - name: Ajouter le ZIP à la Release GitHub
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: qgis_fiche_lovac.zip
         env:
